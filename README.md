@@ -6,7 +6,6 @@ Classifies chest X-rays as **NORMAL** or **PNEUMONIA** with a fine-tuned MobileN
 
 | | |
 |---|---|
-| Video demo | TODO: YouTube link |
 | GitHub | https://github.com/elise-Iss15/pneumonia-xray-ml |
 | Live URL | Not deployed publicly. Runs locally with Docker (see Run with Docker). |
 
