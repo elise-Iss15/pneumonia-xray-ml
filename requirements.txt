@@ -1,0 +1,10 @@
+# API + training. The notebook model was trained with TensorFlow 2.21 / Keras 3 (Colab); any Keras 3 build (TF >= 2.16)
+# can load the .h5. If tensorflow-cpu has no wheel for your machine (some macOS setups), install `tensorflow` instead.
+tensorflow-cpu>=2.16,<3
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pillow>=10
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.3

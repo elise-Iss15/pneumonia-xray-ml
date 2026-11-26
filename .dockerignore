@@ -1,0 +1,14 @@
+.venv/
+.git/
+**/__pycache__/
+.pytest_cache/
+notebook/
+tests/
+scripts/
+docker/
+db/
+models/.state/
+models/archive/*.h5
+models/*.keras
+models/.tmp_*
+*.md

@@ -1,0 +1,27 @@
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    TF_CPP_MIN_LOG_LEVEL=2
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+COPY src ./src
+COPY api ./api
+
+
+COPY models ./models
+COPY data ./data
+
+RUN test -f models/pneumonia_mobilenetv2.h5 || { echo "ERROR: models/pneumonia_mobilenetv2.h5 is missing. Copy it into models/ before building." >&2; exit 1; }
+RUN find data/train -type f \( -name '*.jpeg' -o -name '*.jpg' -o -name '*.png' \) | grep -q . || { echo "ERROR: no training images in data/train. Copy the data sample into data/ before building." >&2; exit 1; }
+RUN mkdir -p db
+
+EXPOSE 8000
+HEALTHCHECK --interval=15s --timeout=5s --start-period=90s --retries=5 \
+  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=4).status == 200 else 1)"
+
+
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]

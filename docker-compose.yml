@@ -1,0 +1,55 @@
+# Run everything:           docker compose up --build
+# Scale the API:            docker compose up -d --build --scale api=3
+# Stop:                     docker compose down        (add -v to also delete uploads, retrained models and the database)
+#
+#   UI            http://localhost:8501
+#   API (via LB)  http://localhost:8000   (Swagger docs at /docs)
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    # No published ports here, so any number of replicas can run; nginx is the single entry point.
+    expose:
+      - "8000"
+    environment:
+      RETRAIN_EPOCHS: ${RETRAIN_EPOCHS:-2}
+      AUTO_RETRAIN_THRESHOLD: ${AUTO_RETRAIN_THRESHOLD:-50}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    volumes:                      # shared by every replica, so an upload or retrain in one is seen by all
+      - xray_models:/app/models
+      - xray_data:/app/data
+      - xray_db:/app/db
+    # Cap each container so that 1 vs 2 vs 3 containers is a fair scaling comparison
+    cpus: ${API_CPUS:-1.0}
+    restart: unless-stopped
+
+  gateway:
+    image: nginx:1.27-alpine
+    ports:
+      - "8000:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.ui
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: http://gateway
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    depends_on:
+      - gateway
+    restart: unless-stopped
+
+volumes:
+  xray_models:
+  xray_data:
+  xray_db:
